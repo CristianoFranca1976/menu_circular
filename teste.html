@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: sans-serif;
+        background: #f0f0f0;
+      }
+
+      .menu-wrapper {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 120px;
+        height: 120px;
+        overflow: hidden;
+        z-index: 1000;
+      }
+
+      .menu-circle {
+        position: absolute;
+        top: -60px;
+        left: -60px;
+        width: 120px;
+        height: 120px;
+        background-color: #f25c5c;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.4s ease;
+      }
+
+      .menu-wrapper.open {
+        width: 250px;
+        height: 250px;
+      }
+
+      .menu-wrapper.open .menu-circle {
+        width: 250px;
+        height: 250px;
+        top: 0;
+        left: 0;
+        border-radius: 0 0 250px 0;
+      }
+
+      .menu-icon {
+        font-size: 24px;
+        color: white;
+        z-index: 2;
+        position: absolute;
+        top: 65px;
+        left: 70px;
+        transition: 0.3s;
+      }
+
+      .arc-buttons {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 250px;
+        height: 250px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.4s ease;
+      }
+
+      .menu-wrapper.open .arc-buttons {
+        opacity: 1;
+        pointer-events: all;
+      }
+
+      .arc-button {
+        position: absolute;
+        width: 50px;
+        height: 50px;
+        background-color: white;
+        border-radius: 50%;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        transform: translate(-50%, -50%);
+        overflow: hidden;
+      }
+
+      .arc-button img {
+        width: 30px;
+        height: 30px;
+        object-fit: contain;
+      }
+
+      .modal {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        z-index: 9999;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        min-width: 200px;
+      }
+
+      .modal h2 {
+        margin-bottom: 10px;
+      }
+
+      .close-btn {
+        margin-top: 20px;
+        background: #f25c5c;
+        color: white;
+        padding: 6px 12px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .close-btn:hover {
+        background: #d33;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="menu-wrapper" id="menuWrapper">
+      <div class="menu-circle" id="menuCircle">
+        <div class="menu-icon" id="menuIcon">☰</div>
+        <div class="arc-buttons" id="arcButtons"></div>
+      </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal">
+      <div id="textHTML"></div>
+      <button type="button" class="close-btn" onclick="closeModal()">Fechar</button>
+    </div>
+
+    <script>
+      const menuWrapper = document.getElementById("menuWrapper");
+      const menuCircle = document.getElementById("menuCircle");
+      const menuIcon = document.getElementById("menuIcon");
+      const arcButtons = document.getElementById("arcButtons");
+      const modal = document.getElementById("modal");
+      const textHTML = document.getElementById("textHTML");
+
+      const totalButtons = 4;
+      const radius = 180;
+      const centerX = 28;
+      const centerY = 28;
+      const imgs = [
+        "/image/about-us.png",
+        "/image/photo-gallery.png",
+        "/image/commercial.png",
+        "/image/price-list.png",
+      ];
+
+      for (let i = 0; i < totalButtons; i++) {
+        const angle = (Math.PI / 2) * (i / (totalButtons - 1));
+        const x = centerX + radius * Math.cos(angle);
+        const y = centerY + radius * Math.sin(angle);
+
+        const aboutUs = `
+        <h3>About Us</h3>
+        <p>Learn more about our company and team.</p>
+        `;
+        const photoGallery = `
+        <h3>Photo Gallery</h3>  
+        <p>Explore our photo gallery showcasing our work.</p>
+        `;
+        const commercial = `
+        <h3>Commercial</h3>
+        <p>Discover our commercial offerings and services.</p>
+        `;
+        const priceList = `
+        <h3>Price List</h3>
+        <p>Check out our competitive pricing for services.</p>
+        `;
+
+        const btn = document.createElement("button");
+        btn.setAttribute("type", "button");
+        btn.className = "arc-button";
+        btn.style.left = `${x}px`;
+        btn.style.top = `${y}px`;
+
+        const imgEl = document.createElement("img");
+        imgEl.src = imgs[i];
+        imgEl.alt = `img-${i + 1}`;
+        btn.appendChild(imgEl);
+
+        btn.addEventListener("click", () => {
+          if (i === 0) {
+            textHTML.innerHTML = aboutUs;
+          } else if (i === 1) {
+            textHTML.innerHTML = photoGallery;
+          } else if (i === 2) {
+            textHTML.innerHTML = commercial;
+          } else if (i === 3) {
+            textHTML.innerHTML = priceList;
+          }
+        
+          modal.style.display = "flex";
+        });
+
+        arcButtons.appendChild(btn);
+      }
+
+      function closeModal() {
+        modal.style.display = "none";
+      }
+
+      menuCircle.addEventListener("click", () => {
+        menuWrapper.classList.toggle("open");
+        menuIcon.textContent = menuWrapper.classList.contains("open")
+          ? "✕"
+          : "☰";
+      });
+    </script>
+  </body>
+</html>
